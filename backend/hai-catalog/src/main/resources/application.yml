@@ -1,0 +1,48 @@
+server:
+  port: 9002
+
+spring:
+  application:
+    name: hai-catalog
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:file:${HAI_DATA_DIR:./data}/hai-catalog;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    time-zone: Asia/Shanghai
+  data:
+    redis:
+      host: ${HAI_REDIS_HOST:127.0.0.1}
+      port: ${HAI_REDIS_PORT:6379}
+      password: ${HAI_REDIS_PASSWORD:}
+      database: ${HAI_REDIS_DATABASE:0}
+      timeout: 700ms
+      connect-timeout: 700ms
+      lettuce:
+        shutdown-timeout: 100ms
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+app:
+  internal-key: ${HAI_INTERNAL_KEY:yihu-internal-2026}
+  redis:
+    enabled: ${HAI_REDIS_ENABLED:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    root: INFO
+    com.yihu: INFO

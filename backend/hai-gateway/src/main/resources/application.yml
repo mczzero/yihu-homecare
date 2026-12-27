@@ -1,0 +1,69 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: hai-gateway
+  data:
+    redis:
+      host: ${HAI_REDIS_HOST:127.0.0.1}
+      port: ${HAI_REDIS_PORT:6379}
+      password: ${HAI_REDIS_PASSWORD:}
+      database: ${HAI_REDIS_DATABASE:0}
+      timeout: 700ms
+      connect-timeout: 700ms
+      lettuce:
+        shutdown-timeout: 100ms
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 20s
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: hai-auth
+          uri: ${HAI_AUTH_URL:http://127.0.0.1:9001}
+          predicates:
+            - Path=/api/auth/**
+        - id: hai-catalog
+          uri: ${HAI_CATALOG_URL:http://127.0.0.1:9002}
+          predicates:
+            - Path=/api/catalog/**
+        - id: hai-trade
+          uri: ${HAI_TRADE_URL:http://127.0.0.1:9003}
+          predicates:
+            - Path=/api/trade/**
+        - id: hai-care
+          uri: ${HAI_CARE_URL:http://127.0.0.1:9004}
+          predicates:
+            - Path=/api/care/**
+        - id: hai-admin-dashboard
+          uri: ${HAI_TRADE_URL:http://127.0.0.1:9003}
+          predicates:
+            - Path=/api/admin/dashboard
+
+app:
+  jwt:
+    secret: ${HAI_JWT_SECRET:yihu-homecare-demo-jwt-secret-key-please-change-2026}
+    ttl-seconds: ${HAI_JWT_TTL:604800}
+    issuer: yihu-homecare
+  redis:
+    enabled: ${HAI_REDIS_ENABLED:true}
+    login-rate-limit: ${HAI_LOGIN_RATE_LIMIT:30}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
